@@ -1,0 +1,31 @@
+body {
+    font-family: 'Inter', sans-serif;
+}
+/* Custom styles for selected answer */
+.selected-answer {
+    background-color: #DBEAFE; /* blue-100 */
+    border-color: #3B82F6; /* blue-500 */
+}
+/* Custom styles for review */
+.correct-answer {
+    background-color: #D1FAE5; /* green-100 */
+    border: 1px solid #10B981; /* green-500 */
+}
+.incorrect-answer {
+    background-color: #FEE2E2; /* red-100 */
+    border: 1px solid #EF4444; /* red-500 */
+    text-decoration: line-through;
+}
+/* Loading Spinner */
+.loader {
+    border: 4px solid #f3f3f3; /* Light grey */
+    border-top: 4px solid #3b82f6; /* Blue */
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

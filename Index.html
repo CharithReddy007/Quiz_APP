@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz Application</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PDF.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+    <script>
+        // Set workerSrc for pdf.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
+    </script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100 text-gray-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-2xl">
+
+        <!-- View 1: Home/Upload View -->
+        <div id="homeView">
+            <h1 class="text-3xl font-bold text-center text-blue-700 mb-6">Quiz Application</h1>
+            
+            <div class="mb-6">
+                <label for="fileInput" class="block text-sm font-medium text-gray-700 mb-2">Upload Notes (.pdf)</label>
+                <input type="file" id="fileInput" accept=".pdf" class="block w-full text-sm text-gray-500
+                    file:mr-4 file:py-2 file:px-4
+                    file:rounded-lg file:border-0
+                    file:text-sm file:font-semibold
+                    file:bg-blue-50 file:text-blue-700
+                    hover:file:bg-blue-100 cursor-pointer">
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingView" class="hidden flex-col items-center justify-center my-4">
+                <div class="loader"></div>
+                <p id="loadingText" class="text-gray-600 font-medium mt-3">Generating quiz from your PDF...</p>
+            </div>
+
+            <div id="fileUploadFeedback" class="text-center mb-4"></div>
+
+            <button id="startButton" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors duration-200 disabled:bg-gray-300" disabled>
+                Start Quiz
+            </button>
+            <button id="viewHistoryButton" class="w-full bg-gray-200 text-gray-800 py-3 px-6 rounded-lg font-semibold text-lg hover:bg-gray-300 transition-colors duration-200 mt-4">
+                View Score History
+            </button>
+
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <h3 class="font-semibold text-gray-800 mb-2">How it works:</h3>
+                <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                    <li>Upload your <strong>.pdf</strong> notes and AI will generate a quiz for you.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- View 2: Quiz View -->
+        <div id="quizView" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <div id="progressIndicator" class="text-sm font-medium text-gray-600">Question 1 / 10</div>
+                <div id="timerDisplay" class="text-xl font-bold text-red-600">10:00</div>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progressBar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <h2 id="questionText" class="text-2xl font-semibold mb-6">This is the question text?</h2>
+            
+            <div id="answerOptions" class="space-y-3">
+                <!-- Answer options will be dynamically inserted here -->
+            </div>
+
+            <div class="flex justify-between mt-8 space-x-4">
+                <button id="previousButton" class="w-1/2 bg-gray-200 text-gray-800 py-3 px-6 rounded-lg font-semibold text-lg hover:bg-gray-300 transition-colors duration-200 disabled:bg-gray-100 disabled:text-gray-400">
+                    Previous
+                </button>
+                <button id="nextButton" class="w-1/2 bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors duration-200">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- View 3: Results View -->
+        <div id="resultsView" class="hidden">
+            <h1 class="text-3xl font-bold text-center text-blue-700 mb-4">Quiz Complete!</h1>
+            
+            <div class="text-center bg-blue-50 p-6 rounded-lg mb-6">
+                <div class="text-lg text-gray-700">Your Score:</div>
+                <div id="finalScore" class="text-6xl font-extrabold text-blue-700 my-2">0 / 0</div>
+                <div id="finalPercentage" class="text-2xl font-semibold text-gray-600">0%</div>
+            </div>
+
+            <button id="retryButton" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors duration-200">
+                Take New Quiz
+            </button>
+
+            <div class="mt-8">
+                <h3 class="text-xl font-semibold mb-4">Review Your Answers</h3>
+                <div id="reviewContainer" class="space-y-6 max-h-64 overflow-y-auto pr-2">
+                    <!-- Review content will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal: Score History View -->
+    <div id="historyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-lg relative">
+            <button id="closeHistoryButton" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            <h2 class="text-2xl font-bold text-blue-700 mb-6">Score History</h2>
+            
+            <div id="historyListContainer" class="max-h-80 overflow-y-auto space-y-3 pr-2">
+                <!-- History items will be inserted here -->
+            </div>
+            
+            <button id="clearHistoryButton" class="w-full bg-red-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-red-700 transition-colors duration-200 mt-6">
+                Clear History
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="script.js" defer></script>
+</body>
+</html>
